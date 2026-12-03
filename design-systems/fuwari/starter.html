@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Fuwari UI Dashboard Starter</title>
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem("fuwari-theme")||"light";
+    var dark=(t==="dark")||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if(dark)document.documentElement.classList.add("dark");
+    var raw=localStorage.getItem("fuwari-hue");
+    var h=raw!==null?parseInt(raw,10):130;
+    if(Number.isNaN(h)||h<0||h>360)h=130;
+    document.documentElement.style.setProperty("--hue",String(h));
+  }catch(e){
+    document.documentElement.style.setProperty("--hue","130");
+  }
+})();
+</script>
+<link rel="stylesheet" href="./tokens.css">
+<style>
+  .conn-pill{
+    height:2.5rem;padding:0 .875rem;border-radius:.5rem;background:var(--input-bg);
+    color:var(--text-50);font-size:.8125rem;font-weight:500;display:inline-flex;
+    align-items:center;gap:.45rem;margin-right:.2rem;
+  }
+  .conn-dot{width:.5rem;height:.5rem;border-radius:9999px;background:var(--primary-strong)}
+  .ctrl-card{padding:1rem}
+  .ctrl-card .widget-head{padding-left:.75rem;margin-bottom:.85rem}
+  .ctrl-card .widget-head::before{left:0}
+  .ctrl-group{margin-top:.95rem}
+  .ctrl-label{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:.875rem;font-weight:600;color:var(--text-75);margin-bottom:.5rem;
+  }
+  .toggle-btn{width:100%;height:2.5rem;padding:0 .85rem;font-size:.9rem;justify-content:space-between}
+  .toggle-btn.active{background:var(--primary-strong);color:var(--solid-btn-text)}
+  .toggle-btn.active:hover{background:var(--primary-strong-hover)}
+  .state-chip{font-size:.75rem;padding:.15rem .45rem;border-radius:.375rem;background:rgba(0,0,0,0.08)}
+  :root.dark .state-chip{background:rgba(255,255,255,0.10)}
+  .toggle-btn.active .state-chip{background:rgba(255,255,255,0.22)}
+  :root.dark .toggle-btn.active .state-chip{background:rgba(0,0,0,0.16)}
+  .range-input{width:100%;accent-color:var(--primary-strong);cursor:pointer;height:1.5rem}
+  .seg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+  .seg-btn{height:2.2rem;font-size:.8125rem;font-weight:700}
+  .seg-btn.active{background:var(--primary-strong);color:var(--solid-btn-text)}
+  .seg-btn.active:hover{background:var(--primary-strong-hover)}
+  .mod-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.625rem}
+  .mod-btn{
+    flex-direction:column;align-items:flex-start;justify-content:space-between;
+    text-align:left;padding:.85rem .95rem;min-height:4.6rem;border-radius:.75rem;gap:.45rem;
+  }
+  .mod-top{width:100%;display:flex;align-items:center;justify-content:space-between}
+  .mod-idx{
+    font-size:.72rem;font-weight:700;padding:.12rem .42rem;border-radius:.375rem;
+    background:rgba(0,0,0,0.06);color:var(--btn-content);
+  }
+  :root.dark .mod-idx{background:rgba(255,255,255,0.09)}
+  .mod-title{font-size:.95rem;font-weight:700;color:var(--text-90);line-height:1.25}
+  .mod-sub{font-size:.74rem;font-weight:500;color:var(--text-50);line-height:1.2}
+  .mod-btn.active{background:var(--primary-strong);color:var(--solid-btn-text)}
+  .mod-btn.active:hover{background:var(--primary-strong-hover)}
+  .mod-btn.active .mod-title,.mod-btn.active .mod-sub{color:var(--solid-btn-text)}
+  .mod-btn.active .mod-sub{opacity:.85}
+  .mod-btn.active .mod-idx{background:rgba(255,255,255,0.22);color:var(--solid-btn-text)}
+  :root.dark .mod-btn.active .mod-idx{background:rgba(0,0,0,0.16)}
+  .form-row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}
+  .send-btn{height:2.75rem;padding:0 1.25rem;font-size:.9375rem}
+  .log-pre{font-size:.82rem;line-height:1.6;white-space:pre-wrap;color:rgba(255,255,255,0.88)}
+  @media(max-width:560px){
+    .mod-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .conn-pill{display:none}
+  }
+</style>
+</head>
+<body id="top">
+
+<header class="banner-wrap">
+  <svg class="banner-svg banner-day" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#9dd7f5"/>
+        <stop offset="55%" stop-color="#d2eefb"/>
+        <stop offset="100%" stop-color="#eef9fd"/>
+      </linearGradient>
+      <linearGradient id="seaD" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2c8ec2"/>
+        <stop offset="100%" stop-color="#196696"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="240" fill="url(#skyD)"/>
+    <circle cx="1020" cy="72" r="56" fill="#fffce8" opacity="0.55"/>
+    <path d="M0 146 Q220 112 430 132 T920 120 T1440 136 L1440 165 L0 165 Z" fill="#8bc2dc" opacity="0.55"/>
+    <path d="M0 152 Q310 126 620 144 T1180 134 T1440 146 L1440 165 L0 165 Z" fill="#5da6ca" opacity="0.6"/>
+    <rect y="156" width="1440" height="84" fill="url(#seaD)"/>
+    <path d="M0 176 Q180 170 360 176 T720 175 T1080 178 T1440 174 L1440 183 Q1260 186 1080 182 T720 182 T360 183 T0 181 Z" fill="#ffffff" opacity="0.28"/>
+    <rect y="154" width="1440" height="3" fill="#b8e4f7" opacity="0.7"/>
+  </svg>
+  <svg class="banner-svg banner-night" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="skyN" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0d182b"/>
+        <stop offset="65%" stop-color="#172c46"/>
+        <stop offset="100%" stop-color="#223e5c"/>
+      </linearGradient>
+      <linearGradient id="seaN" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#132b42"/>
+        <stop offset="100%" stop-color="#0b1a29"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="240" fill="url(#skyN)"/>
+    <g fill="#e0f2fe" opacity="0.7">
+      <circle cx="190" cy="46" r="1.4"/><circle cx="340" cy="84" r="1.1"/><circle cx="510" cy="38" r="1.5"/>
+      <circle cx="720" cy="64" r="1.2"/><circle cx="880" cy="34" r="1.6"/><circle cx="1210" cy="52" r="1.4"/>
+    </g>
+    <circle cx="1090" cy="70" r="24" fill="#fef3c7" opacity="0.85"/>
+    <path d="M0 148 Q260 116 540 136 T1020 124 T1440 140 L1440 165 L0 165 Z" fill="#18304a" opacity="0.85"/>
+    <rect y="156" width="1440" height="84" fill="url(#seaN)"/>
+    <ellipse cx="1090" cy="184" rx="70" ry="4" fill="#fde68a" opacity="0.22"/>
+  </svg>
+</header>
+
+<div class="nav-shell">
+  <nav id="navbar" class="card-base onload-animation" style="--delay:0ms">
+    <a href="#top" class="btn-plain scale-animation brand-btn">
+      <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></svg>
+      <span>Fuwari Panel</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#sec-modules" class="btn-plain scale-animation nav-link">工作区</a>
+      <a href="#sec-form" class="btn-plain scale-animation nav-link">指令输入</a>
+      <a href="#sec-logs" class="btn-plain scale-animation nav-link">运行日志</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="conn-pill">
+        <span class="conn-dot"></span>
+        <span>在线</span>
+      </div>
+      <button id="hueBtn" class="btn-plain scale-animation nav-icon-btn" type="button" aria-label="主题色设置" title="主题色设置">
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".7" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".7" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".7" fill="currentColor"/></svg>
+      </button>
+      <button id="themeBtn" class="btn-plain scale-animation nav-icon-btn" type="button" aria-label="明暗模式" title="明暗模式">
+        <svg id="themeIcon" class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div id="huePanel" class="float-panel pop-panel" role="dialog" aria-label="主题色">
+    <div class="pop-head">
+      <div class="pop-title">
+        <span>主题色</span>
+        <button id="hueReset" class="btn-regular hue-reset" type="button" title="重置为 130">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+      <span id="hueVal" class="hue-badge mono">130</span>
+    </div>
+    <div class="hue-slider-box">
+      <input id="hueRange" type="range" min="0" max="360" step="1" value="130" aria-label="Theme Hue">
+    </div>
+  </div>
+
+  <div id="themePanel" class="float-panel pop-panel" role="menu" aria-label="外观模式">
+    <button class="btn-plain scale-animation theme-opt" data-theme="light" type="button">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <span>浅色</span>
+    </button>
+    <button class="btn-plain scale-animation theme-opt" data-theme="dark" type="button">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <span>深色</span>
+    </button>
+    <button class="btn-plain scale-animation theme-opt" data-theme="auto" type="button">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+      <span>跟随系统</span>
+    </button>
+  </div>
+</div>
+
+<div id="main-grid">
+  <aside class="sidebar">
+    <div class="card-base profile-card onload-animation" style="--delay:100ms">
+      <div class="profile-cover">
+        <svg viewBox="0 0 240 150" width="100%" height="100%" aria-hidden="true">
+          <rect width="240" height="150" fill="#131c29"/>
+          <circle cx="204" cy="30" r="4" fill="#4ade80"/>
+          <text x="120" y="84" text-anchor="middle" fill="#86efac" font-family="monospace" font-size="26" font-weight="bold">OKLCH</text>
+          <text x="120" y="106" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">HUE 130 · ADMIN KIT</text>
+        </svg>
+      </div>
+      <div class="profile-name">Fuwari Starter</div>
+      <div class="profile-bar"></div>
+      <div class="profile-bio">单色相可配置管理后台骨架</div>
+      <div class="profile-actions">
+        <button class="btn-regular profile-icon-btn" type="button" onclick="notify('已刷新状态')" title="刷新">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+        <a href="#sec-logs" class="btn-regular profile-icon-btn" title="日志">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="card-base widget-card onload-animation" style="--delay:150ms">
+      <div class="widget-head">系统指标</div>
+      <div class="stat-row"><span>运行状态</span><span class="stat-pill">Healthy</span></div>
+      <div class="stat-row"><span>响应延迟</span><span class="stat-pill mono">12 ms</span></div>
+      <div class="stat-row"><span>在线节点</span><span class="stat-pill mono">6 / 6</span></div>
+      <div class="stat-row"><span>同步时间</span><span class="stat-pill mono">20:48:00</span></div>
+    </div>
+
+    <div class="card-base ctrl-card onload-animation" style="--delay:200ms">
+      <div class="widget-head">快捷参数</div>
+      <button id="autoToggle" class="btn-regular toggle-btn active" type="button" onclick="toggleDemo(this)">
+        <span>自动同步</span>
+        <span class="state-chip mono">ON</span>
+      </button>
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>采样阈值</span><span id="rangeVal" class="stat-pill mono">65</span></div>
+        <input class="range-input" type="range" min="0" max="100" value="65" oninput="document.getElementById('rangeVal').textContent=this.value">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>时间窗口</span></div>
+        <div class="seg-grid">
+          <button class="btn-regular seg-btn active" type="button" onclick="selectSeg(this)">15m</button>
+          <button class="btn-regular seg-btn" type="button" onclick="selectSeg(this)">1h</button>
+          <button class="btn-regular seg-btn" type="button" onclick="selectSeg(this)">6h</button>
+          <button class="btn-regular seg-btn" type="button" onclick="selectSeg(this)">24h</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-col">
+    <section id="sec-modules" class="card-base main-card onload-animation" style="--delay:150ms">
+      <h1 class="card-title">功能模块</h1>
+      <div class="meta-row">
+        <div class="meta-item">
+          <span class="meta-icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </span>
+          <span>6 个示例模块</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          </span>
+          <span id="activeMod">总览面板</span>
+        </div>
+      </div>
+      <div class="mod-grid" id="modGrid">
+        <button class="btn-regular mod-btn active" type="button" onclick="pickMod(this,'总览面板')">
+          <div class="mod-top"><span class="mod-idx mono">01</span></div>
+          <div><div class="mod-title">总览面板</div><div class="mod-sub">Overview</div></div>
+        </button>
+        <button class="btn-regular mod-btn" type="button" onclick="pickMod(this,'任务队列')">
+          <div class="mod-top"><span class="mod-idx mono">02</span></div>
+          <div><div class="mod-title">任务队列</div><div class="mod-sub">Job Queue</div></div>
+        </button>
+        <button class="btn-regular mod-btn" type="button" onclick="pickMod(this,'节点拓扑')">
+          <div class="mod-top"><span class="mod-idx mono">03</span></div>
+          <div><div class="mod-title">节点拓扑</div><div class="mod-sub">Topology</div></div>
+        </button>
+        <button class="btn-regular mod-btn" type="button" onclick="pickMod(this,'路由规则')">
+          <div class="mod-top"><span class="mod-idx mono">04</span></div>
+          <div><div class="mod-title">路由规则</div><div class="mod-sub">Routing</div></div>
+        </button>
+        <button class="btn-regular mod-btn" type="button" onclick="pickMod(this,'存储配额')">
+          <div class="mod-top"><span class="mod-idx mono">05</span></div>
+          <div><div class="mod-title">存储配额</div><div class="mod-sub">Storage</div></div>
+        </button>
+        <button class="btn-regular mod-btn" type="button" onclick="pickMod(this,'审计记录')">
+          <div class="mod-top"><span class="mod-idx mono">06</span></div>
+          <div><div class="mod-title">审计记录</div><div class="mod-sub">Audit Log</div></div>
+        </button>
+      </div>
+    </section>
+
+    <section id="sec-form" class="card-base main-card onload-animation" style="--delay:200ms">
+      <h2 class="card-title">快速提交</h2>
+      <div class="meta-row">
+        <div class="meta-item">
+          <span class="meta-icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span>支持搜索栏风格输入框与实心主操作按钮</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <input id="cmdInput" class="fuwari-input" type="text" placeholder="输入筛选关键字或操作指令...">
+        <button class="btn-solid send-btn" type="button" onclick="notify('已提交：' + (document.getElementById('cmdInput').value.trim() || '默认指令'))">执行操作</button>
+      </div>
+    </section>
+
+    <section id="sec-logs" class="card-base main-card onload-animation" style="--delay:250ms">
+      <h2 class="card-title">暗色代码 / 日志块</h2>
+      <div class="meta-row">
+        <div class="meta-item">
+          <span class="meta-icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          </span>
+          <span>浅色模式下依旧保留暗色底框（--codeblock-bg）</span>
+        </div>
+      </div>
+      <div class="code-bezel">
+        <div class="bezel-bar">
+          <span class="bezel-dots"><span></span><span></span><span></span></span>
+          <span class="mono">RUNTIME OUTPUT</span>
+        </div>
+        <pre class="log-pre mono">[20:48:01] theme=fuwari hue=130 mode=oklch
+[20:48:02] surface=borderless radius=1rem
+[20:48:03] ready to customize via --hue (0-360)</pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="footer-wrap">
+  <footer class="card-base onload-animation" style="--delay:280ms">
+    <div><span class="foot-brand">Fuwari UI Starter</span> · Design System Template</div>
+    <div>OKLCH Hue-Driven Theme</div>
+  </footer>
+</div>
+
+<div id="toast" class="float-panel" role="status" aria-live="polite"></div>
+
+<script src="./theme.js"></script>
+<script>
+var toastTimer = null;
+function notify(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2000);
+}
+function toggleDemo(btn){
+  var on = !btn.classList.contains("active");
+  btn.classList.toggle("active", on);
+  btn.querySelector(".state-chip").textContent = on ? "ON" : "OFF";
+  notify(on ? "已开启自动同步" : "已暂停自动同步");
+}
+function selectSeg(btn){
+  btn.parentElement.querySelectorAll(".seg-btn").forEach(function(b){ b.classList.remove("active"); });
+  btn.classList.add("active");
+}
+function pickMod(btn, name){
+  document.querySelectorAll(".mod-btn").forEach(function(b){ b.classList.remove("active"); });
+  btn.classList.add("active");
+  document.getElementById("activeMod").textContent = name;
+  notify("已切换至 " + name);
+}
+window.FuwariTheme.init({
+  onHueReset: function(){ notify("主题色已重置为 130"); }
+});
+</script>
+</body>
+</html>
